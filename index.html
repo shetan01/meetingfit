@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeetingFit — Your Meeting Health Impact Calculator</title>
+<meta name="description" content="Calculate the health cost of your meetings. How many calories, steps, and yoga sessions are you missing? Built by Sherry Tan.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green: #22c55e;
+    --green-dark: #16a34a;
+    --green-light: #bbf7d0;
+    --green-pale: #f0fdf4;
+    --orange: #f97316;
+    --orange-light: #fed7aa;
+    --orange-dark: #ea580c;
+    --white: #ffffff;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 40%, #4ade80 100%);
+    padding: 60px 20px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%);
+    animation: pulse-bg 8s ease-in-out infinite;
+  }
+
+  @keyframes pulse-bg {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  .hero-content { position: relative; z-index: 1; }
+
+  .hero-emoji {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 16px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+
+  .hero .byline {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+
+  .hero .tagline {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: rgba(255,255,255,0.92);
+    font-weight: 500;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .hero-wave {
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 40px;
+  }
+
+  .hero-wave svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Form Section */
+  .form-section {
+    padding: 40px 20px;
+  }
+
+  .form-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-200);
+  }
+
+  .form-card h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 28px;
+    color: var(--gray-900);
+  }
+
+  .form-group {
+    margin-bottom: 28px;
+  }
+
+  .form-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--gray-700);
+    margin-bottom: 8px;
+  }
+
+  .slider-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .slider-wrapper input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--gray-200);
+    outline: none;
+    transition: background 0.2s;
+  }
+
+  .slider-wrapper input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--green);
+    cursor: pointer;
+    border: 3px solid var(--white);
+    box-shadow: 0 2px 8px rgba(34,197,94,0.4);
+    transition: transform 0.15s;
+  }
+
+  .slider-wrapper input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  .slider-wrapper input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--green);
+    cursor: pointer;
+    border: 3px solid var(--white);
+    box-shadow: 0 2px 8px rgba(34,197,94,0.4);
+  }
+
+  .slider-value {
+    min-width: 56px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--green-dark);
+    background: var(--green-pale);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--gray-800);
+    background: var(--white);
+    cursor: pointer;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  select:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+  }
+
+  /* Results Section */
+  .results-section {
+    padding: 0 20px 40px;
+  }
+
+  .results-section h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--gray-900);
+    text-align: center;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-200);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .stat-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--green-dark);
+    line-height: 1.2;
+  }
+
+  .stat-value.orange { color: var(--orange-dark); }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--gray-600);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .stat-sublabel {
+    font-size: 0.7rem;
+    color: var(--gray-400);
+    margin-top: 2px;
+  }
+
+  /* Active/Sedentary Bar */
+  .activity-bar-wrapper {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 32px;
+  }
+
+  .activity-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .activity-bar-label .active-label { color: var(--green-dark); }
+  .activity-bar-label .sedentary-label { color: var(--orange-dark); }
+
+  .activity-bar {
+    height: 28px;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    background: var(--gray-100);
+  }
+
+  .activity-bar .active {
+    background: linear-gradient(90deg, var(--green), #4ade80);
+    transition: width 0.5s ease;
+    border-radius: 14px 0 0 14px;
+    min-width: 2%;
+  }
+
+  .activity-bar .sedentary {
+    background: linear-gradient(90deg, var(--orange), #fb923c);
+    transition: width 0.5s ease;
+    border-radius: 0 14px 14px 0;
+    min-width: 2%;
+  }
+
+  /* Verdict */
+  .verdict-card {
+    border-radius: var(--radius);
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 32px;
+    border: 2px solid;
+    transition: all 0.3s;
+  }
+
+  .verdict-card.walking-warrior {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border-color: var(--green);
+  }
+
+  .verdict-card.active-balancer {
+    background: linear-gradient(135deg, #f0fdf4, #fefce8);
+    border-color: #84cc16;
+  }
+
+  .verdict-card.desk-dweller {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-color: var(--orange);
+  }
+
+  .verdict-card.sedentary-specialist {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border-color: #ef4444;
+  }
+
+  .verdict-tier {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .verdict-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  .verdict-message {
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* Fun Facts */
+  .fun-section {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 32px;
+  }
+
+  .fun-section h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--gray-900);
+    text-align: center;
+  }
+
+  .fun-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .fun-item {
+    background: var(--green-pale);
+    border-radius: var(--radius-sm);
+    padding: 18px 16px;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+
+  .fun-item:hover { transform: scale(1.03); }
+
+  .fun-item .fun-emoji { font-size: 28px; display: block; margin-bottom: 6px; }
+  .fun-item .fun-value { font-size: 1.5rem; font-weight: 800; color: var(--green-dark); }
+  .fun-item .fun-label { font-size: 0.78rem; color: var(--gray-600); margin-top: 2px; }
+
+  /* Pro Tips */
+  .tips-card {
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    border: 2px solid var(--orange-light);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+
+  .tips-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--orange-dark);
+    margin-bottom: 12px;
+  }
+
+  .tips-card p {
+    font-size: 0.95rem;
+    color: var(--gray-700);
+    line-height: 1.7;
+  }
+
+  /* Share */
+  .share-section {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: var(--white);
+    border: none;
+    padding: 16px 36px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(34,197,94,0.35);
+  }
+
+  .share-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(34,197,94,0.45);
+  }
+
+  .share-btn:active { transform: translateY(0); }
+
+  .share-toast {
+    display: none;
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--green-dark);
+    font-weight: 600;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .share-toast.show { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Footer */
+  footer {
+    background: var(--gray-900);
+    color: var(--gray-400);
+    text-align: center;
+    padding: 28px 20px;
+    font-size: 0.85rem;
+  }
+
+  footer a {
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  footer a:hover { text-decoration: underline; }
+
+  /* Animations */
+  .fade-in {
+    animation: fadeIn 0.5s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 500px) {
+    .fun-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .form-card, .fun-section, .verdict-card, .tips-card { padding: 24px 20px; }
+    .hero { padding: 40px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-emoji">🏃‍♀️</span>
+    <h1>MeetingFit</h1>
+    <p class="byline">by Sherry Tan</p>
+    <p class="tagline">Your meetings have a health cost too. Let's calculate it. 🏃‍♀️</p>
+  </div>
+  <div class="hero-wave">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+      <path fill="#f9fafb" d="M0,20 C360,45 720,-5 1440,20 L1440,40 L0,40 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- Input Form -->
+<section class="form-section">
+  <div class="container">
+    <div class="form-card fade-in">
+      <h2>📊 Tell us about your meetings</h2>
+
+      <div class="form-group">
+        <label for="meetingsPerDay">Meetings per day</label>
+        <div class="slider-wrapper">
+          <input type="range" id="meetingsPerDay" min="1" max="15" value="5">
+          <span class="slider-value" id="meetingsPerDayVal">5</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="meetingDuration">Average meeting duration (minutes)</label>
+        <div class="slider-wrapper">
+          <input type="range" id="meetingDuration" min="15" max="120" step="5" value="45">
+          <span class="slider-value" id="meetingDurationVal">45</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="role">Your role in meetings</label>
+        <select id="role">
+          <option value="listener">Listener/Observer — maximum freedom to move</option>
+          <option value="participant" selected>Active Participant — some movement possible</option>
+          <option value="presenter">Presenter/Facilitator — screen required, limited movement</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="style">Current meeting style</label>
+        <select id="style">
+          <option value="sitting" selected>Sitting at desk 🪑</option>
+          <option value="standing">Standing desk 🧍</option>
+          <option value="walking">Walking/commuting 🚶</option>
+          <option value="mixed">Mixed — depends on meeting</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Results -->
+<section class="results-section">
+  <div class="container">
+    <h2>📈 Your Meeting Health Impact</h2>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">🔥</span>
+        <div class="stat-value" id="calories">0</div>
+        <div class="stat-label">Calories burned</div>
+        <div class="stat-sublabel">during meeting time</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">💤</span>
+        <div class="stat-value" id="sedentaryScore">2/10</div>
+        <div class="stat-label">Sedentary Score</div>
+        <div class="stat-sublabel">Activity level during meetings</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">⏰</span>
+        <div class="stat-value orange" id="weeklyHours">0</div>
+        <div class="stat-label">Hours/week</div>
+        <div class="stat-sublabel">in meetings</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">📅</span>
+        <div class="stat-value orange" id="annualHours">0</div>
+        <div class="stat-label">Annual sedentary hours</div>
+        <div class="stat-sublabel">from meetings alone</div>
+      </div>
+    </div>
+
+    <!-- Activity Bar -->
+    <div class="activity-bar-wrapper">
+      <div style="font-size: 0.85rem; font-weight: 600; color: var(--gray-700); margin-bottom: 10px; text-align: center;">Your Meeting Activity Mix</div>
+      <div class="activity-bar-label">
+        <span class="active-label">🟢 Active: <span id="activePct">0</span>%</span>
+        <span class="sedentary-label">🟠 Sedentary: <span id="sedentaryPct">0</span>%</span>
+      </div>
+      <div class="activity-bar">
+        <div class="active" id="activeBar" style="width: 50%"></div>
+        <div class="sedentary" id="sedentaryBar" style="width: 50%"></div>
+      </div>
+    </div>
+
+    <!-- Verdict -->
+    <div class="verdict-card" id="verdictCard">
+      <div class="verdict-tier" id="verdictTier"></div>
+      <div class="verdict-title" id="verdictTitle"></div>
+      <div class="verdict-message" id="verdictMessage"></div>
+    </div>
+
+    <!-- Pro Tips -->
+    <div class="tips-card">
+      <h3>💡 Pro Tip for You</h3>
+      <p id="proTip"></p>
+    </div>
+
+    <!-- Fun Facts -->
+    <div class="fun-section">
+      <h3>🤔 What you could have done instead</h3>
+      <div class="fun-grid">
+        <div class="fun-item" style="grid-column: 1 / -1;">
+          <span class="fun-emoji">🚶</span>
+          <div class="fun-value" id="funSteps">0</div>
+          <div class="fun-label">Steps you could have walked</div>
+        </div>
+        <div class="fun-item">
+          <span class="fun-emoji">🏢</span>
+          <div class="fun-value" id="funLaps">0</div>
+          <div class="fun-label">Laps around the office</div>
+        </div>
+        <div class="fun-item">
+          <span class="fun-emoji">☕</span>
+          <div class="fun-value" id="funCoffee">0</div>
+          <div class="fun-label">Cups of coffee burned</div>
+        </div>
+        <div class="fun-item">
+          <span class="fun-emoji">🧘</span>
+          <div class="fun-value" id="funYoga">0</div>
+          <div class="fun-label">Yoga sessions missed</div>
+        </div>
+        <div class="fun-item">
+          <span class="fun-emoji">🎯</span>
+          <div class="fun-value" id="funGoal">0%</div>
+          <div class="fun-label">Of daily 10k step goal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Share -->
+    <div class="share-section">
+      <button class="share-btn" id="shareBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share your results
+      </button>
+      <div class="share-toast" id="shareToast">✅ Copied to clipboard!</div>
+    </div>
+  </div>
+</section>
+
+<div style="text-align: center; padding: 16px 20px 24px; font-size: 0.78rem; color: #9ca3af; font-style: italic; max-width: 720px; margin: 0 auto;">Calorie calculations based on MET (Metabolic Equivalent of Task) values — the same science behind Fitbit and Apple Watch. 🔬</div>
+
+<!-- Footer -->
+<footer>
+  Built by <strong>Sherry Tan</strong> | <a href="https://sherry-tan.vercel.app" target="_blank" rel="noopener">sherry-tan.vercel.app</a>
+</footer>
+
+<script>
+(function() {
+  const $ = id => document.getElementById(id);
+
+  const meetingsSlider = $('meetingsPerDay');
+  const durationSlider = $('meetingDuration');
+  const roleSelect = $('role');
+  const styleSelect = $('style');
+
+  const caloriesAboveBaseline = {
+    sitting: 1.5,
+    standing: 2.0,
+    walking: 3.5,
+    mixed: 2.2
+  };
+
+  const extraCalPerMinVsSitting = { sitting: 0, standing: 0.5, walking: 2.2, mixed: 0 };
+  const calToSteps = 20;
+
+  const movementMultiplier = {
+    listener: 1.3,
+    participant: 1.0,
+    presenter: 0.7
+  };
+
+  function calculate() {
+    const meetings = parseInt(meetingsSlider.value);
+    const duration = parseInt(durationSlider.value);
+    const role = roleSelect.value;
+    const style = styleSelect.value;
+
+    $('meetingsPerDayVal').textContent = meetings;
+    $('meetingDurationVal').textContent = duration;
+
+    const dailyMinutes = meetings * duration;
+    const weeklyMinutes = dailyMinutes * 5;
+    const weeklyHours = weeklyMinutes / 60;
+    const annualMinutes = weeklyMinutes * 48;
+    const annualHours = annualMinutes / 60;
+
+    const roleMult = movementMultiplier[role];
+    const calAbove = caloriesAboveBaseline[style];
+    const displayCalories = Math.round(calAbove * dailyMinutes * roleMult);
+
+    let dailySteps;
+    if (style === 'sitting') {
+      dailySteps = 0;
+    } else if (style === 'walking') {
+      dailySteps = Math.round(100 * dailyMinutes * roleMult);
+    } else if (style === 'standing') {
+      dailySteps = Math.round(extraCalPerMinVsSitting.standing * dailyMinutes * roleMult * calToSteps);
+    } else {
+      const standingSteps = extraCalPerMinVsSitting.standing * dailyMinutes * roleMult * calToSteps;
+      const walkingSteps = 100 * dailyMinutes * roleMult;
+      dailySteps = Math.round((standingSteps + walkingSteps) / 2);
+    }
+
+    const baseActivePct = { sitting: 12, standing: 35, walking: 75, mixed: 45 };
+    const activePct = Math.min(Math.round(baseActivePct[style] * roleMult), 100);
+    const sedentaryPctVal = 100 - activePct;
+    const sedentaryHours = Math.round(annualHours * (sedentaryPctVal / 100));
+
+    animateValue($('calories'), displayCalories, '');
+    const sedentaryScores = { sitting: 2, standing: 4, walking: 9, mixed: 6 };
+    $('sedentaryScore').textContent = sedentaryScores[style] + '/10';
+    $('weeklyHours').textContent = weeklyHours.toFixed(1);
+    $('annualHours').textContent = sedentaryHours.toLocaleString();
+    $('activePct').textContent = activePct;
+    $('sedentaryPct').textContent = sedentaryPctVal;
+    $('activeBar').style.width = Math.max(activePct, 2) + '%';
+    $('sedentaryBar').style.width = Math.max(sedentaryPctVal, 2) + '%';
+
+    const healthScore = activePct
+      + (displayCalories > 0 ? Math.min(displayCalories / 5, 20) : 0)
+      + (dailySteps > 0 ? Math.min(dailySteps / 500, 20) : 0)
+      - (weeklyHours > 20 ? 15 : weeklyHours > 10 ? 5 : 0);
+
+    const verdictCard = $('verdictCard');
+    verdictCard.className = 'verdict-card';
+
+    let tier, title, message, className;
+    if (healthScore >= 60) {
+      tier = 'MEETING HEALTH VERDICT';
+      title = '🚶‍♀️💪 Walking Warrior';
+      message = "You're the person on the bus with AirPods solving world problems. Respect. 🚶‍♀️💪";
+      className = 'walking-warrior';
+    } else if (healthScore >= 35) {
+      tier = 'MEETING HEALTH VERDICT';
+      title = '⚖️ Active Balancer';
+      message = "Not bad — you're finding your balance. But your Fitbit wants more. ⚖️";
+      className = 'active-balancer';
+    } else if (healthScore >= 15) {
+      tier = 'MEETING HEALTH VERDICT';
+      title = '🪑😅 Desk Dweller';
+      message = "You've been a professional chair warmer. Your spine called — it wants a walk. 🪑😅";
+      className = 'desk-dweller';
+    } else {
+      tier = 'MEETING HEALTH VERDICT';
+      title = '😬 Sedentary Specialist';
+      message = "Your chair has a permanent impression of you. Time for an intervention. 😬";
+      className = 'sedentary-specialist';
+    }
+
+    verdictCard.classList.add(className);
+    $('verdictTier').textContent = tier;
+    $('verdictTitle').textContent = title;
+    $('verdictMessage').textContent = message;
+
+    // Pro tips based on role
+    const tips = {
+      presenter: "Try a standing desk. Stretch between slide transitions. Your back will thank you. 🧘",
+      participant: "Turn camera off occasionally and pace. Nobody needs to see you thinking. 🚶",
+      listener: "You have ZERO excuse. Walk. Right now. 🚶‍♀️"
+    };
+    $('proTip').textContent = tips[role];
+
+    // Fun equivalents — all based on walking equivalent (what they missed by not walking)
+    const walkingSteps = 100 * dailyMinutes;
+    const walkingCalories = caloriesAboveBaseline.walking * dailyMinutes * roleMult;
+    const officeLapSteps = 250;
+    const laps = Math.round(walkingSteps / officeLapSteps);
+    const coffeeCalories = 5;
+    const coffees = (walkingCalories / coffeeCalories).toFixed(1);
+    const yogaSessionMinutes = 45;
+    const yogaSessions = (dailyMinutes / yogaSessionMinutes).toFixed(1);
+    const stepGoalPct = Math.round((walkingSteps / 10000) * 100);
+
+    $('funSteps').textContent = walkingSteps.toLocaleString();
+    $('funLaps').textContent = laps;
+    $('funCoffee').textContent = coffees;
+    $('funYoga').textContent = yogaSessions;
+    $('funGoal').textContent = stepGoalPct + '%';
+
+    window._meetingFitVerdict = title.replace(/[^\w\s]/g, '').trim();
+  }
+
+  function animateValue(el, target, suffix) {
+    const start = parseInt(el.textContent) || 0;
+    const diff = target - start;
+    if (diff === 0) { el.textContent = target + suffix; return; }
+    const steps = 20;
+    const stepTime = 25;
+    let current = 0;
+    function tick() {
+      current++;
+      const progress = current / steps;
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(start + diff * eased).toLocaleString() + suffix;
+      if (current < steps) requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  meetingsSlider.addEventListener('input', calculate);
+  durationSlider.addEventListener('input', calculate);
+  roleSelect.addEventListener('change', calculate);
+  styleSelect.addEventListener('change', calculate);
+
+  // Share
+  $('shareBtn').addEventListener('click', function() {
+    const verdict = window._meetingFitVerdict || 'Desk Dweller';
+    const text = `My meeting health score: ${verdict} 😮 Calculated with MeetingFit — built by Sherry Tan. What's YOUR meeting doing to your health? sherry-tan.vercel.app`;
+
+    if (navigator.share) {
+      navigator.share({ title: 'MeetingFit', text: text }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = $('shareToast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+      });
+    }
+  });
+
+  calculate();
+})();
+</script>
+</body>
+</html>
